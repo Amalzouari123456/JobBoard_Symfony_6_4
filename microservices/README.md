@@ -41,6 +41,21 @@ JobBoard_Symfony_6_4/
     └── docs/            (captures d'écran)
 ```
 
+## Atelier RabbitMQ : communication asynchrone Job → Candidat
+
+À chaque création d'offre (`POST /api/jobs`), **Job** enregistre l'offre dans MySQL, puis publie le texte
+« Nouvelle offre disponible : <titre> » dans la queue `jobQueue`. **Candidat** consomme ce message et
+affiche une notification dans sa console. Aucun appel REST n'a lieu entre les deux services.
+
+| Rôle | Fichiers |
+|---|---|
+| Producteur (Job) | `producer/JobProducer.java` (`RabbitTemplate.convertAndSend`), `service/JobService.java` (`create()` : sauvegarde puis publication) |
+| Consommateur (Candidat) | `config/RabbitMQConfig.java` (queue durable `jobQueue`), `consumer/JobConsumer.java` (`@RabbitListener`) |
+| Les deux | `spring-boot-starter-amqp` dans le `pom.xml`, `spring.rabbitmq.*` dans `application.properties` |
+
+Ordre de démarrage : **RabbitMQ** (service Windows), **Eureka**, **Candidat** (qui déclare `jobQueue`), puis **Job**.
+Interface d'administration : http://localhost:15672 (guest / guest).
+
 ## Lancement rapide (Windows)
 
 Démarrer MySQL dans XAMPP, puis depuis le dossier `microservices/` :

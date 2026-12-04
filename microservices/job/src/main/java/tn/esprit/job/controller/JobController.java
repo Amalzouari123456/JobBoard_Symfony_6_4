@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.job.entity.Job;
 import tn.esprit.job.repository.JobRepository;
+import tn.esprit.job.service.JobService;
 
 import java.util.List;
 
@@ -17,13 +18,15 @@ import java.util.List;
 public class JobController {
 
     private final JobRepository repository;
+    private final JobService jobService;
 
     // Port de l'instance : utile pour voir quelle instance repond
     @Value("${server.port}")
     private String port;
 
-    public JobController(JobRepository repository) {
+    public JobController(JobRepository repository, JobService jobService) {
         this.repository = repository;
+        this.jobService = jobService;
     }
 
     @Operation(summary = "Indiquer quelle instance repond (port)")
@@ -48,10 +51,10 @@ public class JobController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @Operation(summary = "Creer une offre")
+    @Operation(summary = "Creer une offre (et notifier les candidats via RabbitMQ)")
     @PostMapping
     public Job add(@RequestBody Job job) {
-        return repository.save(job);
+        return jobService.create(job);
     }
 
     @Operation(summary = "Modifier une offre")
