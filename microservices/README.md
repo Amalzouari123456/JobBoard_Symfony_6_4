@@ -26,7 +26,7 @@ Toutes les commandes ci-dessous se lancent depuis le dossier `microservices/`.
 | Notification  | Python / FastAPI    | 8084 | NOTIFICATION    | /api/notifications/hello        |
 | API Gateway   | Spring Cloud Gateway | 8085 | GATEWAY        | /candidat/hello, /jobs/hello (voir [gateway/README.md](gateway/README.md)) |
 
-Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, Java 17.
+Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, Java 25 (LTS).
 
 ```
 JobBoard_Symfony_6_4/

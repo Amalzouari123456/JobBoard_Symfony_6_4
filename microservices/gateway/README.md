@@ -3,7 +3,7 @@
 La Gateway (port **8085**) est le point d'entrée unique : les clients appellent `http://localhost:8085/...`,
 la Gateway choisit une instance disponible du microservice (via Eureka) et lui transfère la requête.
 
-Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, springdoc 2.8.9, Java 17.
+Versions : Spring Boot 3.5.6, Spring Cloud 2025.0.0, springdoc 2.8.9, Java 25 (LTS).
 
 ## Routes
 
