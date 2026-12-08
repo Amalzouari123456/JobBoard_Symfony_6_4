@@ -101,3 +101,42 @@ en mémoire. Un candidat créé sur 8081 n'existe donc pas sur 8091.
 | Q3 : Random pour Candidat | `CandidatLoadBalancerConfig` / `RandomLoadBalancerConfig` + capture des logs |
 | Capture du Swagger unifié | `../docs/swagger-gateway.png` |
 | Collection Postman | `../docs/Atelier_API_Gateway.postman_collection.json` (à réexporter après exécution) |
+
+## Atelier – Sécurisation de la Gateway avec Keycloak (OAuth2 / JWT)
+
+La Gateway est un **OAuth2 Resource Server** : toute requête doit porter un token JWT émis par Keycloak
+(`Authorization: Bearer <token>`). La Gateway vérifie la signature (clé publique du realm), l'émetteur et
+l'expiration du token. Sans token valide, elle répond **401 Unauthorized** et la requête n'atteint jamais
+le microservice.
+
+| Élément | Valeur |
+|---|---|
+| Keycloak | 26.8.2, `kc.bat start-dev --http-port=8080` (Java 21 ou plus requis) |
+| Realm | `JobBoardKeycloack` |
+| Client | `gateway` : Client authentication **On**, Standard flow, **Service account roles** (flux Client Credentials) |
+| Root / Home / Admin URL | `http://localhost:8085` |
+| Token endpoint | `http://localhost:8080/realms/JobBoardKeycloack/protocol/openid-connect/token` |
+
+Code :
+
+- `pom.xml` : `spring-boot-starter-security` et `spring-boot-starter-oauth2-resource-server`
+  (`spring-boot-starter-webflux` est déjà apporté par le starter Gateway).
+- `config/SecurityConfig.java` : `@EnableWebFluxSecurity`, CSRF désactivé, `/eureka/**` et le portail
+  Swagger publics, tout le reste `authenticated()`, `oauth2ResourceServer(jwt)`.
+- `application.yml` : `spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost:8080/realms/JobBoardKeycloack`.
+
+Écarts avec l'énoncé : Gateway sur **8085** (et non 8093, déjà utilisé par la 2e instance de Meeting),
+chemin **`/candidat`** (et non `/candidats`), Keycloak sur **8080** (l'énoncé mentionne 8089 et 8080).
+
+Tests Postman (`GET http://localhost:8085/candidat`) :
+
+| Cas | Résultat |
+|---|---|
+| Sans token (No Auth) | **401 Unauthorized** (`WWW-Authenticate: Bearer`) |
+| OAuth 2.0, Client Credentials, client `gateway` + secret, Basic Auth header | **200 OK**, liste des candidats |
+
+Erreur rencontrée : `unauthorized_client – Client not enabled to retrieve service account` signifie que
+**Service account roles** n'est pas coché (ou pas enregistré) sur le client `gateway`.
+
+Ordre de démarrage : Keycloak, Eureka, Candidat, Gateway. Depuis cet atelier, la collection Postman de
+l'atelier Gateway doit envoyer un token (onglet Authorization de la collection), sinon elle reçoit 401.

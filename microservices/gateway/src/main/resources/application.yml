@@ -13,6 +13,14 @@ server:
 spring:
   application:
     name: gateway
+  # ---------- Atelier Keycloak : validation des tokens JWT ----------
+  # Keycloak sur le port 8080, realm "JobBoardKeycloack". La Gateway lit la configuration
+  # OpenID (cles publiques, emetteur) a l'adresse <issuer-uri>/.well-known/openid-configuration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/JobBoardKeycloack
   cloud:
     gateway:
       server:

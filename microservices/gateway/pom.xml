@@ -45,6 +45,19 @@
             <version>${springdoc.version}</version>
         </dependency>
 
+        <!-- Atelier Keycloak : la Gateway devient un OAuth2 Resource Server.
+             Elle valide les tokens JWT emis par Keycloak (signature, emetteur, expiration).
+             spring-boot-starter-webflux de l'enonce est deja apporte par
+             spring-cloud-starter-gateway-server-webflux. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
