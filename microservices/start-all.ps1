@@ -4,6 +4,19 @@
 
 $root = $PSScriptRoot
 
+# Le projet est en Java 25 : Maven et Keycloak ont besoin d'un JDK 25 ou plus recent.
+# Les fenetres lancees ci-dessous heritent de cette variable.
+$jdk = "$env:USERPROFILE\.jdks\openjdk-27"
+if (Test-Path "$jdk\bin\java.exe") {
+    $env:JAVA_HOME = $jdk
+    $env:Path = "$jdk\bin;$env:Path"
+} else {
+    Write-Host "ATTENTION : JDK 27 introuvable dans $jdk (Java 25 ou plus requis)." -ForegroundColor Red
+}
+
+# Dossier de Keycloak (atelier securite)
+$keycloak = "$env:USERPROFILE\Downloads\keycloak-26.8.2\keycloak-26.8.2"
+
 function Test-Port($port) {
     [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
 }
@@ -22,6 +35,20 @@ function Start-Micro($title, $folder, $command, $port) {
 # 0. MySQL (necessaire pour Job)
 if (-not (Test-Port 3306)) {
     Write-Host "ATTENTION : MySQL n'est pas demarre. Lance-le dans XAMPP, sinon Job echouera." -ForegroundColor Red
+}
+
+# 0 bis. Keycloak (serveur d'authentification, port 8080)
+if (Test-Path "$keycloak\bin\kc.bat") {
+    Write-Host "0) Keycloak"
+    if (Test-Port 8080) {
+        Write-Host "  KEYCLOAK 8080 : deja lance sur le port 8080 (ignore)" -ForegroundColor Yellow
+    } else {
+        $kc = "`$Host.UI.RawUI.WindowTitle = 'KEYCLOAK 8080'; Set-Location '$keycloak'; .\bin\kc.bat start-dev --http-port=8080"
+        Start-Process powershell -ArgumentList '-NoExit', '-Command', $kc
+        Write-Host "  KEYCLOAK 8080 : lance (console : http://localhost:8080/admin, admin / admin)" -ForegroundColor Green
+    }
+} else {
+    Write-Host "Keycloak introuvable dans $keycloak : les services securises renverront 401." -ForegroundColor Red
 }
 
 # 1. Eureka en premier, puis on attend qu'il reponde
@@ -61,4 +88,5 @@ Write-Host ""
 Write-Host "Tout est lance. Attends ~1 minute puis ouvre :" -ForegroundColor Cyan
 Write-Host "  Eureka  : http://localhost:8761" -ForegroundColor Cyan
 Write-Host "  Swagger : http://localhost:8085/swagger-ui.html" -ForegroundColor Cyan
+Write-Host "  Keycloak: http://localhost:8080/admin (realm JobBoardKeycloack)" -ForegroundColor Cyan
 
